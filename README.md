@@ -7,7 +7,7 @@ screens everything in seconds, at a fraction of a cent per item; the agent spend
 only on what the fast model flags. Jev is a classifier from TypeSafe (<https://typesafe.ai>), not a chat model: it picks one of the
 answers it is offered and gives a probability for each.
 
-Current release: **1.10.0** (2026-10-27) — [what changed in each release](plugins/jevmcp/CHANGELOG.md).
+Current release: **1.11.0** (2026-12-02) — [what changed in each release](plugins/jevmcp/CHANGELOG.md).
 
 ## One plugin, installed once
 
@@ -111,11 +111,14 @@ tables for CI triage, code audit and CJK reading are in the [CHANGELOG](plugins/
   10 claims Jev ranked most likely to have drifted were all real drifts, and it ranks a real drift
   above an accurate claim 81% of the time. It is not a judge on its own: its answer changed between
   identical calls on 32% of these claims. So a claim that one answer does not settle is asked again,
-  and decided only when every answer agrees and none is below 0.85 confidence. On this project,
+  with the options listed in another order each time (Jev leans toward the option listed first), and
+  decided only when every answer agrees and none is below 0.85 confidence. On this project,
   where the rule was chosen, that labels 18.3% of claims DRIFT or `ok` outright, up from 4.3%, with
   no real drift passed as `ok` and no accurate claim called drifted; the rest are `review`, sorted
   by probability, or `??`. On a small second test (commander.js: 15 accurate claims and 13 planted
-  drifts, keyed by us), the rule labelled 2 of the 15 `ok` and passed no planted drift.
+  drifts, keyed by us), the rule labelled 2 of the 15 `ok` and passed no planted drift. Measured
+  again for 1.11.0 on today's code (2026-12-01, three runs): 26–27 of 109 claims labelled outright,
+  one borderline drift passed as `ok` in every run, no accurate claim called drifted.
 - **Chinese, Japanese and Korean specs** (1.7.3; 160 held-out paragraphs, labelled blind by an AI
   agent told to read as a native speaker, with no access to the tool): the share of sentences found
   rose from 0.19 to 0.93 in Japanese, 0.28 to 0.93 in Chinese and 0.53 to 1.00 in Korean. One target
@@ -272,8 +275,11 @@ zsh; on Windows, give the full path of `scripts\jevmcp_server.py` in the plugin'
 (`plugin.json`, `mcp.json`, `skills/`). See the [plugin's README](plugins/jevmcp) for how it gets
 its key.
 
-**Updating**: `claude plugin update jevmcp@jev`, or in Codex
-`codex plugin remove jevmcp@jev && codex plugin add jevmcp@jev`.
+**Updating**: `claude plugin update jevmcp@jev`, then restart Claude Code, or in Codex
+`codex plugin remove jevmcp@jev && codex plugin add jevmcp@jev`. Claude Code does not update
+plugins from a marketplace you added yourself unless you turn it on: `/plugin` > Marketplaces > `jev` >
+enable auto-update. jevmcp pins one Jev model version; TypeSafe lists its model releases in its
+[model changelog](https://docs.typesafe.ai/changelog).
 
 ## Your API key stays yours
 

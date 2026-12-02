@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.11.0 — 2026-12-02
+
+**Re-asks change the option order.** Jev leans toward the option listed first, and every pass-type
+question lists its passing option first. Up to 1.10.0 an item that one answer did not settle was
+asked again with the identical request, so a pure first-position lean could agree with itself into
+a confident pass. Now the second and third answers see each choice question's options rotated
+(the passing option moves to the end, then to the middle), in spec drift, code audit, doc claims
+and change claims. Answers name the option by its text, so nothing is mapped back; score scales and
+noul questions keep their order. CI triage asks once and is unchanged. The cache key now names the
+order scheme, so answers kept by 1.10.0 are not replayed: the first check after updating asks again
+(cents).
+
+**Still on Jev 1.13.0, measured.** Jev 1.14.0 is TypeSafe's current release. Before deciding, both
+were run, with the user's consent, on every family's labelled sets (preregistered, three arms, two
+repeats, $0.28). 1.14 never passed a planted or keyed drift and kept every floor, but it decided far
+less: spec drift labelled 16–17 of 109 keyed claims of one Java project outright against 26–27, caught 2 of 40 drifts
+against 5–6, and left 27–29 as `??` against 19; CI triage caught 5 of 33 change-caused failures in
+the held-out set against 7–9; doc claims flagged 5 of 30 accurate docstrings in the calibration set
+against 0–1. jevmcp keeps `jev-1.13.0` pinned. Rotation on 1.13 was within run-to-run noise of
+1.10.0 on every set (spec drift: 27 decided and 6 drifts caught, against 26 and 5).
+
+**Plugin metadata and updates.** `plugin.json` declares the one host the plugin sends to
+(`network.hosts: api.typesafe.ai`; Claude Code 2.1.328 or later lists it in `claude plugin
+validate`; it allows or blocks nothing). The README and the install guide say how to turn on
+auto-update for the `jev` marketplace, which Claude Code does not update by itself, and where
+TypeSafe lists its model releases.
+
 ## 1.10.0 — 2026-10-27
 
 **Does the description match the change?** Two new tools: `preview_change_claims` (free) and

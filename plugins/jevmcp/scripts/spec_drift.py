@@ -83,6 +83,7 @@ ACT_ABOVE = 0.905              # off-grid: values are rounded to 2dp
 CLEAN_ABOVE = 0.987
 SAMPLES = 3                    # asks for a claim the first answer did not settle (1 = never re-ask)
 AGREE_FLOOR = 0.85             # every sample must be at least this confident to decide by agreement
+REASK_ORDER = "rotate-v1"     # re-asks see each choice's options in another order (presented); in every cache key
 MAX_CODE_CHARS = 2_600         # keep state small; accuracy falls with clutter
 MAX_FILE_BYTES = 1_500_000     # bigger than this is generated or vendored
 
@@ -6137,11 +6138,37 @@ CACHE_MAX = 20_000                 # entries; the oldest are dropped when it gro
 LAST_RUN_REPLAYED = 0              # answers the last check took from the cache instead of the API
 
 
+def presented(questions: dict, n: int) -> dict:
+    """The questions as the n-th answer for an item sees them (n = 0 is the first ask).
+
+    Jev leans toward the option listed first, and every pass-type family lists its passing option first, so
+    re-asking the IDENTICAL request let a pure position bias agree with itself into a confident pass. A
+    re-ask (n >= 1) therefore shows each choice question's options in another order. Answers name the
+    option by its text (choice, probabilities), so nothing is mapped back. A score's criteria are an
+    ordered scale and a noul's answer is one number: neither is reordered. The built questions are never
+    mutated; the scheme is named by REASK_ORDER, which every cache key carries."""
+    if n == 0:
+        return questions
+    # Rotate by n: answer 1 moves the first (passing) option to the end, and answers 1 and 2 differ from each
+    # other and from answer 0, so no two of the default three answers see the same order.
+    shown = {}
+    for name, spec in questions.items():
+        opts = list(spec.get("criteria") or {}) if spec.get("type") == "choice" else []
+        if len(opts) < 2 or not isinstance(spec["criteria"], dict):
+            shown[name] = spec
+            continue
+        k = n % len(opts)
+        shown[name] = {**spec, "criteria": {o: spec["criteria"][o] for o in opts[k:] + opts[:k]}}
+    return shown
+
+
 def _cache_key(state: dict, questions: dict) -> str:
     """A verdict is a pure function of what was asked. The key is a hash of exactly that, so
     NO code and no claim text is ever written to the cache file - only a digest of them."""
-    blob = json.dumps({"state": canonical(state), "model": MODEL, "questions": questions},
-                      sort_keys=True, ensure_ascii=False)
+    # sort_keys makes the key blind to option order, so the order scheme is named in it: answers kept by a
+    # version that re-asked in the same order (1.10.0 and before) are never replayed as re-ordered ones.
+    blob = json.dumps({"state": canonical(state), "model": MODEL, "questions": questions,
+                       "reask_order": REASK_ORDER}, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
@@ -6368,7 +6395,7 @@ def check_claims(claims: list[Claim], key: str, jobs: int = 4, show: Callable[[s
                     replayed[0] += 1
                     return {"answers": have[n], "usage": {"input_tokens": 0}, "_cached": True}
                 store[keys[k]] = have[:n]
-        got = ask(states[k], questions, key, cancelled=cancelled)
+        got = ask(states[k], presented(questions, n), key, cancelled=cancelled)
         if use_cache and "answers" in got:
             with cache_lock:
                 store.setdefault(keys[k], []).append(got["answers"])

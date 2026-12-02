@@ -114,8 +114,10 @@ merge gate.
 
 **Why did the same claim get a different answer the second time?**
 Jev's answer can change between identical calls; on one Java project it did for 32% of claims. So a
-claim the first answer does not settle is asked up to twice more, and is decided only when every
-answer agrees and none is below 0.85 confidence; otherwise it stays `review`.
+claim the first answer does not settle is asked up to twice more, each time with the options listed
+in another order (Jev leans toward the option listed first, so a lean cannot agree with itself), and
+is decided only when every answer agrees and none is below 0.85 confidence; otherwise it stays
+`review`.
 
 **Can I use it in CI?**
 Yes, through the command-line scripts, with the exit codes **0** nothing found · **1** at least one

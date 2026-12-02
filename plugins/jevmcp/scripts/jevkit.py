@@ -11,7 +11,8 @@ CI step, a unit of code and the project's rules). How the answers are gathered i
 them, and it is the part that was measured (spec drift 1.6.0, 115 graded claims):
 
 - every item is asked once;
-- an item the single-answer gate does NOT settle is asked `samples - 1` more times, and is decided
+- an item the single-answer gate does NOT settle is asked `samples - 1` more times, each time with its
+  choices' options in another order (dd.presented: a first-position lean cannot agree with itself), and is decided
   only if every answer came back, agrees and none is below a floor - so re-asking can only move an
   item OUT of `review`, never quietly into it, and a failed re-ask is never a pass;
 - answers are cached as a LIST per exact request, so an unchanged item costs nothing the second time
@@ -136,7 +137,7 @@ def screen(items: list[Item], key: str,
                     replayed[0] += 1
                     return {"answers": have[n], "usage": {"input_tokens": 0}, "_cached": True}
                 store[keys[k]] = have[:n]
-        got = dd.ask(items[k].state, items[k].questions, key, cancelled=cancelled)
+        got = dd.ask(items[k].state, dd.presented(items[k].questions, n), key, cancelled=cancelled)
         if use_cache and "answers" in got:
             with cache_lock:
                 store.setdefault(keys[k], []).append(got["answers"])
